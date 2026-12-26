@@ -1,0 +1,26 @@
+# وابستگی‌ها
+node_modules/
+
+# خروجی build
+dist/
+*.tsbuildinfo
+
+# محیط محلی و رازها
+.env
+.env.*
+!.env.example
+
+# دیتابیس محلی SQLite (فقط فایل‌های واقعی؛ نمونه‌ها در گیت می‌مانند)
+data/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+
+# تست و ابزارها
+.tmp/
+coverage/
+.vite/
+*.log
