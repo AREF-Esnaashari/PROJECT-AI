@@ -47,13 +47,22 @@
 ### زیرساخت تست
 - `vitest.config.ts`: پوشه‌های `**/.tmp/**`، `**/dist/**` و `**/node_modules/**` از کشف تست کنار گذاشته شدند تا worktree موقت آرف زیر `web/.tmp/aref-issue-9` وارد اجرای تست‌های برنچ ما نشود.
 
+## اصلاح ریویو: CSP و فونت‌های Vazirmatn
+
+در Chrome واقعی (headless) CSP خطای `Loading the font 'data:font/woff2;...' violates ... font-src 'self'` می‌داد؛ چون Vite زیرمجموعه‌های کوچک فونت (از جمله چهار `latin-ext`) را داخل CSS بیلد به `data:` تبدیل می‌کرد و CSP سخت‌گیرانهٔ `font-src 'self'` آن را می‌بست.
+
+- در `vite.config.ts` مقدار `build.assetsInlineLimit: 0` گذاشته شد؛ CSP در `server/app.ts` دست نخورد و همان `font-src 'self'` است.
+- حالا هر ۱۶ فایل `woff2` (۴ وزن × ۴ زیرمجموعهٔ `arabic`, `latin`, `latin-ext`, `extra`) به‌صورت فایل جدا در `dist/web/assets/` ساخته می‌شوند و CSS بیلد هیچ `data:` ندارد (حجم CSS از ۴۲٫۸۵ kB به ۲۱٫۳۷ kB رسید).
+- تست رگرسیون در `server/__tests__/static.test.ts` اضافه شد که `assetsInlineLimit === 0` و `outDir === '../dist/web'` را در کانفیگ Vite چک می‌کند.
+- smoke یک بررسی جدید هم دارد: CSS بیلد بدون `data:` است و هر ۱۶ فایل `woff2` با `200` و `Content-Type` فونت سرو می‌شوند.
+
 ## تست‌ها، build و smoke
 
 ### `npm test` (اجرای نهایی)
 ```
  Test Files  9 passed (9)
-      Tests  89 passed (89)
-   Duration  9.48s
+      Tests  90 passed (90)
+   Duration  9.89s
 ```
 | فایل | نتیجه |
 |---|---|
@@ -63,7 +72,7 @@
 | `server/__tests__/migrations.test.ts` | ۲/۲ |
 | `server/__tests__/profile.test.ts` | ۲۰/۲۰ |
 | `server/__tests__/security.test.ts` | ۱۵/۱۵ |
-| `server/__tests__/static.test.ts` | ۲/۲ |
+| `server/__tests__/static.test.ts` | ۳/۳ |
 | `web/src/app/account.test.tsx` | ۱۵/۱۵ |
 | `web/src/app/App.test.tsx` | ۳/۳ |
 
@@ -74,14 +83,15 @@
 موفق (بدون خطا).
 
 ### `npm run build`
-موفق؛ `dist/server` ساخته شد و `vite build` با ۱۱۱ ماژول و خروجی `dist/web/assets/index-XBMUG9RR.js` (۳۳۷٫۸۴ kB) و `index-CWYhdRbh.css` (۴۲٫۸۵ kB) تمام شد.
+موفق؛ `dist/server` ساخته شد و `vite build` با ۱۱۱ ماژول و ۱۶ فایل `woff2` جدا تمام شد: `dist/web/assets/index-BrrZrtBU.js` (۳۳۷٫۸۴ kB)، `index-DColROaI.css` (۲۱٫۳۷ kB).
 
 ### smoke امنیتی/جریان روی سرور buildشده
-اسکریپت موقت `.tmp/smoke-step2.mjs` سرور واقعی `dist/server/index.js` را با دیتابیس SQLite موقت اجرا کرد و ۱۳ بررسی زیر پاس شد (خروجی نهایی):
+اسکریپت موقت `.tmp/smoke-step2.mjs` سرور واقعی `dist/server/index.js` را با دیتابیس SQLite موقت اجرا کرد و ۱۴ بررسی زیر پاس شد (خروجی نهایی):
 
 ```
 PASS  health 200 با schemaVersion=2 روی سرور buildشده
 PASS  صفحه‌های /register و /login و /app با SPA fallback و assets و CSP سرو شدند
+PASS  CSS بیلد بدون data: و 16 فایل woff2 با 200 سرو شدند
 PASS  GET /api/auth/me بدون کوکی → 401 UNAUTHENTICATED
 PASS  ثبت‌نام بدون Origin و با Origin بیگانه → 403 CSRF_REJECTED
 PASS  Content-Type غیر JSON → 415 و بدنهٔ بیش از ۶۴KB → 413
@@ -94,13 +104,21 @@ PASS  ورود درست → 200 و نشست تازه؛ me با کوکی تازه
 PASS  محدودیت نرخ: پس از ۱۰ شکست، ورود یازدهم‌هم → 429 با Retry-After=900
 PASS  NODE_ENV=production روی سرور buildشده: کوکی نشست Secure + HttpOnly + SameSite=Lax
 
-SMOKE SUMMARY: 13 checks passed
+SMOKE SUMMARY: 14 checks passed
 ```
 
 - دیتابیس موقت، اسکریپت smoke و سرورهای آزمایشی بعد از اجرا پاک/متوقف شدند.
 
+### بررسی در Chrome واقعی (headless + CDP)
+`chrome.exe` نسخهٔ `Chrome/159.0.8154.113` با `--headless=new --remote-debugging-port` روی سرور buildشده اجرا شد و جریان کامل با DOM واقعی طی شد: `/` ← `/register` ← ثبت‌نام (هدایت به `/app`) ← ویرایش و ذخیرهٔ نمایه ← رفرش `/app` ← خروج (هدایت به `/login`) ← `/app` بدون نشست (هدایت به `/login`) ← ورود ناموفق (پیام یکسان) ← ورود موفق (هدایت به `/app`).
+
+- **CSP violations: 0** (هم `Log.entryAdded` و هم `Runtime.consoleAPICalled` بررسی شد؛ هیچ پیام `violates`/`Refused to load`/`font-src` ثبت نشد).
+- **فونت‌ها:** ۸ فایل `woff2` (زیرمجموعه‌های `arabic` و `latin` برای وزن‌های ۴۰۰/۵۰۰/۷۰۰/۸۰۰) با درخواست شبکه‌ای واقعی `200`/`304` و `Content-Type: font/woff2` بارگذاری شدند؛ هیچ درخواست `data:` وجود ندارد. `CSS.getPlatformFontsForNode` روی `h1` همهٔ صفحه‌ها نشان داد فونت واقعیِ رندرشده `Vazirmatn` با `isCustomFont: true` است.
+- **بدون استثنای JS:** `exceptions: 0`، `loading failures: 0`، `console calls: 0`.
+- تنها خطاهای شبکه: `404 /favicon.ico` (از قبل در اسکلت هست و به این تسک مربوط نیست) و `401`های عمدی `/api/auth/me` بدون نشست و `/api/auth/login` با رمز غلط.
+
 ## چیزهایی که بررسی نشد
-- **مرورگر واقعی (GUI):** ابزار مرورگر OpenBot و Computer Use در این اجرا در دسترس نبودند (`401` / `ECONNREFUSED`)؛ بنابراین جریان فرم‌ها در مرورگر واقعی و ظاهر بصری صفحه‌ها دیده نشد. به‌جایش smoke HTTP روی سرور buildشده (سرو صفحه‌ها، assets، CSP و کل جریان API) و تست‌های کامپوننت jsdom اجرا شدند. پیشنهاد می‌شود سرپرست در ریویو یک نگاه سریع در مرورگر به `/register`، `/login` و `/app` بیندازد.
+- ابزار مرورگر OpenBot و Computer Use همچنان در دسترس نبودند (`401` / `ECONNREFUSED`)؛ به‌جای آن‌ها Chrome واقعی headless با CDP استفاده شد (بالا). ظاهر بصری با اسکرین‌شات بررسی نشد، ولی جریان DOM، فونت رندرشده و کنسول/شبکه در مرورگر واقعی پاس شدند.
 
 ## تأیید عدم دست‌خوردگی کار آرف
 - `web/src/lib/format.ts` و `web/src/lib/format.test.ts` در برنچ ما وجود ندارند و در `git status` هم نیستند؛ هیچ‌کدام ساخته یا تغییر داده نشدند.
