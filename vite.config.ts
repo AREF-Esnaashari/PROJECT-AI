@@ -18,5 +18,7 @@ export default defineConfig({
   build: {
     outDir: '../dist/web',
     emptyOutDir: true,
+    // هیچ assetی (به‌ویژه فونت‌های Vazirmatn) داخل CSS به data: تبدیل نشود تا CSP با font-src 'self' سخت‌گیرانه بماند.
+    assetsInlineLimit: 0,
   },
 });

@@ -11,7 +11,7 @@ export type AppConfig = {
   allowedOrigins: string[];
 };
 
-const DEFAULT_ALLOWED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+export const DEFAULT_ALLOWED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
 
 /** فایل .env محلی را در صورت وجود بارگذاری می‌کند؛ در نبودش خطا نمی‌دهد. */
 export function loadEnvFile(envPath = resolve(process.cwd(), '.env')): void {

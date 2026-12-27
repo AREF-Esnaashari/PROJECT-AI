@@ -63,4 +63,12 @@ describe('سرو فایل‌های buildشدهٔ فرانت', () => {
       db.close();
     }
   });
+
+  it('بیلد Vite هیچ assetی را درون CSS به data: تبدیل نمی‌کند تا CSP با font-src \'self\' سخت‌گیرانه بماند', async () => {
+    const { default: viteConfig } = await import('../../vite.config');
+    const config = typeof viteConfig === 'function' ? await viteConfig({ command: 'build', mode: 'production' }) : viteConfig;
+
+    expect(config.build?.assetsInlineLimit).toBe(0);
+    expect(config.build?.outDir).toBe('../dist/web');
+  });
 });
