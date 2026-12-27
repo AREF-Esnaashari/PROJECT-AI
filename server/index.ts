@@ -12,7 +12,13 @@ async function main(): Promise<void> {
   try {
     const migrations = runMigrations(db);
     const webRoot = resolve(process.cwd(), 'dist/web');
-    const app = buildApp({ db, logger: true, webRoot });
+    const app = buildApp({
+      db,
+      logger: true,
+      webRoot,
+      allowedOrigins: config.allowedOrigins,
+      secureCookies: config.nodeEnv === 'production',
+    });
 
     app.log.info(
       { appliedMigrations: migrations.applied, databasePath: config.databasePath },

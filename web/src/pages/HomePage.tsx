@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 const capabilities = [
   {
     title: 'پیش‌فاکتور فارسی',
@@ -32,9 +34,18 @@ export function HomePage() {
           </p>
 
           <p className="scope-note">
-            این صفحه پوستهٔ پایهٔ «برگ» است؛ فرم‌های ساخت پیش‌فاکتور و حساب کاربری در گام‌های بعد
-            اضافه می‌شوند. برگ پیش‌فاکتور است، نه فاکتور رسمی مالیاتی.
+            حساب کاربری و نمایهٔ فروشنده آماده است؛ فرم‌های ساخت پیش‌فاکتور در گام بعد اضافه
+            می‌شوند. برگ پیش‌فاکتور است، نه فاکتور رسمی مالیاتی.
           </p>
+
+          <div className="hero-actions">
+            <Link className="button button-primary" to="/register">
+              ساخت حساب
+            </Link>
+            <Link className="button button-secondary" to="/login">
+              ورود به حساب
+            </Link>
+          </div>
         </div>
 
         <aside className="overview-card" aria-labelledby="overview-title">

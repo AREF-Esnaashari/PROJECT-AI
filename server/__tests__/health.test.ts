@@ -45,7 +45,7 @@ describe('GET /api/health', () => {
     expect(response.json()).toEqual({
       status: 'ok',
       database: 'ok',
-      schemaVersion: '1',
+      schemaVersion: '2',
     });
   });
 
