@@ -39,11 +39,15 @@ function parseIsoDate(isoDate: string): Date | null {
   const monthIndex = Number(match[2]) - 1;
   const day = Number(match[3]);
 
-  // setUTCFullYear, unlike Date.UTC, does not map years 0-99 to 1900-1999
+
+  if (year < 1900 || year > 2100) {
+    return null;
+  }
+
+
   const date = new Date(0);
   date.setUTCFullYear(year, monthIndex, day);
 
-  // Date rolls overflow forward (2026-02-30 -> 2026-03-02), so compare back
   const isRealDate =
     date.getUTCFullYear() === year &&
     date.getUTCMonth() === monthIndex &&
@@ -51,7 +55,6 @@ function parseIsoDate(isoDate: string): Date | null {
 
   return isRealDate ? date : null;
 }
-
 export function formatJalaliDate(isoDate: string): string {
   const date = parseIsoDate(isoDate);
   if (!date) {
