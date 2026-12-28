@@ -5,6 +5,7 @@ describe('test digital number', () => {
   it('converts digits to Persian', () => {
     expect(toPersianDigits('2')).toBe('۲');
     expect(toPersianDigits('1234567890')).toBe('۱۲۳۴۵۶۷۸۹۰');
+<<<<<<< HEAD
         expect(toPersianDigits('PF-0001')).toBe('PF-۰۰۰۱');
     expect(toPersianDigits('12345')).toBe('۱۲۳۴۵');
     expect(toPersianDigits('-123.45')).toBe('-۱۲۳.۴۵');
@@ -12,6 +13,8 @@ describe('test digital number', () => {
     expect(toPersianDigits('۱۲۳۴۵')).toBe('۱۲۳۴۵');
     expect(toPersianDigits('١٢٣٤٥')).toBe('١٢٣٤٥');
 
+=======
+>>>>>>> dc3b9669dfda0e01d6a73c34018e103849fd0611
   });
 
   it('formats toman amounts', () => {
