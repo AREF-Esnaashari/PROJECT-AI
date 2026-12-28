@@ -5,13 +5,12 @@ describe('test digital number', () => {
   it('converts digits to Persian', () => {
     expect(toPersianDigits('2')).toBe('۲');
     expect(toPersianDigits('1234567890')).toBe('۱۲۳۴۵۶۷۸۹۰');
-        expect(toPersianDigits('PF-0001')).toBe('PF-۰۰۰۱');
+    expect(toPersianDigits('PF-0001')).toBe('PF-۰۰۰۱');
     expect(toPersianDigits('12345')).toBe('۱۲۳۴۵');
     expect(toPersianDigits('-123.45')).toBe('-۱۲۳.۴۵');
     expect(toPersianDigits('')).toBe('');
     expect(toPersianDigits('۱۲۳۴۵')).toBe('۱۲۳۴۵');
     expect(toPersianDigits('١٢٣٤٥')).toBe('١٢٣٤٥');
-
   });
 
   it('formats toman amounts', () => {
